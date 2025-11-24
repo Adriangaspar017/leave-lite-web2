@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Leave Lite — GitHub Pages</title>
+  <meta name="description" content="Free leave filing app — GitHub Pages-ready, PWA-enabled." />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Leave Lite</h1>
+    <nav>
+      <button class="link" id="navDashboard">Dashboard</button>
+      <button class="link" id="navNew">New Request</button>
+      <button class="link" id="navList">Requests</button>
+      <button class="link" id="navCalendar">Calendar</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="user-controls">
+      <span id="currentRoleLabel" class="role-badge">Role: Guest</span>
+      <button id="btnLogin" class="primary">Sign in</button>
+      <button id="btnSettings" title="Settings" aria-label="Settings">⚙️</button>
+      <button id="btnInstall" class="secondary" title="Install app">📲</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="viewDashboard" class="view hidden">
+      <div class="cards">
+        <div class="card"><h3>Pending</h3><p class="metric" id="metricPending">0</p></div>
+        <div class="card"><h3>Approved</h3><p class="metric" id="metricApproved">0</p></div>
+        <div class="card"><h3>Rejected</h3><p class="metric" id="metricRejected">0</p></div>
+        <div class="card"><h3>Days Taken (YTD)</h3><p class="metric" id="metricDaysYTD">0</p></div>
+      </div>
+      <div class="info">
+        <p>Welcome to <strong>Leave Lite</strong> — a free leave filing app you can install and use offline. Configure policy in <em>Settings → Policies</em>.</p>
+      </div>
+    </section>
+
+    <section id="viewNew" class="view hidden">
+      <form id="leaveForm" class="form">
+        <h2>File a Leave Request</h2>
+        <div class="grid">
+          <label>Employee Name<input type="text" id="empName" required /></label>
+          <label>Email<input type="email" id="empEmail" placeholder="name@example.com" required /></label>
+          <label>Department<input type="text" id="empDept" placeholder="e.g., Internal Audit" /></label>
+          <label>Leave Type
+            <select id="leaveType" required>
+              <option value="Annual">Annual</option>
+              <option value="Sick">Sick</option>
+              <option value="Unpaid">Unpaid</option>
+              <option value="Maternity">Maternity</option>
+              <option value="Paternity">Paternity</option>
+              <option value="Compassionate">Compassionate</option>
+              <option value="Other">Other</option>
+            </select>
+          </label>
+          <label>Start Date<input type="date" id="startDate" required /></label>
+          <label>End Date<input type="date" id="endDate" required /></label>
+          <label class="inline"><input type="checkbox" id="isHalfDay" /> Half-day</label>
+          <label>Reason<textarea id="reason" rows="3" placeholder="Optional"></textarea></label>
+          <label>Attachment (optional)<input type="file" id="attachment" accept=".pdf,.jpg,.jpeg,.png" /></label>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary">Submit Request</button>
+          <button type="reset" class="secondary">Reset</button>
+        </div>
+        <p id="formMsg" role="status" class="muted"></p>
+      </form>
+    </section>
+
+    <section id="viewList" class="view hidden">
+      <div class="toolbar">
+        <input type="search" id="searchBox" placeholder="Search by name, type, status" />
+        <select id="statusFilter">
+          <option value="All">All</option>
+          <option value="Pending">Pending</option>
+          <option value="Approved">Approved</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+        <button id="btnExportCSV" class="secondary">Export CSV</button>
+      </div>
+      <table id="requestsTable" class="table">
+        <thead>
+          <tr><th>Req #</th><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th>Actions</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section id="viewCalendar" class="view hidden">
+      <div class="calendar-controls">
+        <button id="prevMonth">◀</button>
+        <h3 id="calTitle"></h3>
+        <button id="nextMonth">▶</button>
+      </div>
+      <div id="calendarGrid" class="calendar-grid" aria-label="Leave Calendar"></div>
+      <div class="legend">
+        <span class="pill pending">Pending</span>
+        <span class="pill approved">Approved</span>
+        <span class="pill rejected">Rejected</span>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>© Leave Lite</span>
+    <button id="btnExportJSON" class="secondary">Backup Data</button>
+    <label class="import">Restore <input type="file" id="importJSON" accept="application/json" /></label>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    // Register service worker (works under repo subpath)
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./service-worker.js');
+      });
+    }
+    let deferredPrompt;
+    const btnInstall = document.getElementById('btnInstall');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault(); deferredPrompt = e; btnInstall.style.display='inline-block';
+    });
+    btnInstall.addEventListener('click', async () => {
+      if (!deferredPrompt) return; deferredPrompt.prompt();
+      await deferredPrompt.userChoice; deferredPrompt = null; btnInstall.style.display='none';
+    });
+  </script>
+</body>
+</html>
